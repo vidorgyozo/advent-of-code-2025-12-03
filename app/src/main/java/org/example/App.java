@@ -3,12 +3,50 @@
  */
 package org.example;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+
 public class App {
     public String getGreeting() {
         return "Hello World!";
     }
 
-    public static void main(String[] args) {
-        System.out.println(new App().getGreeting());
+    public static void main(final String[] args) {
+        final InputStream ips = App.class.getClassLoader().getResourceAsStream("input.txt");
+        final BufferedReader br = new BufferedReader(new InputStreamReader(ips));
+        final String[] lines = br.lines().toArray(String[]::new);
+        long sum = 0;
+        for (final String line : lines) {
+            final int[] batteries = new int[line.length()];
+            for (int i = 0; i < line.length(); i++) {
+                batteries[i] = Integer.parseInt(line.substring(i, i + 1));
+            }
+            final int[] maxPos = new int[12];
+            final int[] max = new int[12];
+            max[0] = batteries[0];
+            for (int j = 1; j < batteries.length - 11; j++) {
+                if (batteries[j] > max[0]) {
+                    max[0] = batteries[j];
+                    maxPos[0] = j;
+                }
+            }
+            for (int i = 1; i < max.length; i++) {
+                for (int j = maxPos[i - 1] + 1; j < batteries.length - (max.length - 1 - i); j++) {
+                    if (batteries[j] > max[i]) {
+                        max[i] = batteries[j];
+                        maxPos[i] = j;
+                    }
+                }
+            }
+            long maxVolt = 0;
+            for (int i = 0; i < max.length; i++) {
+                maxVolt += (max[i]) * (long) Math.pow(10, max.length - 1 - i);
+            }
+
+            System.out.println(maxVolt);
+            sum += maxVolt;
+        }
+        System.out.println("Sum :" + sum);
     }
 }
